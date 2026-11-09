@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.dev.vars
+.wrangler/
+.test-build/
+.DS_Store
+worker-configuration.d.ts
+notion-ids.json
+# your local swipe library (npm run library) and saved emails can hold personal data
+swipe-library/
+*.eml
