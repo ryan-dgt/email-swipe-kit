@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Rename freely (the worker, Workflow and bucket names only need to match each other).
+  "name": "email-swipe",
+  // Optional: your Cloudflare account id (wrangler asks if you have several accounts).
+  // "account_id": "<your account id>",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-03",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+
+  // agents/*.md and brand/*.md (prompt, settings, brand inputs) are bundled as text: edit, then deploy.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+
+  // One durable Workflow instance per email: parse -> brand -> screenshot ->
+  // Claude breakdown (Batch API) -> Notion page -> re-number the brand's emails.
+  "workflows": [{ "name": "email-swipe", "binding": "EMAIL_WORKFLOW", "class_name": "EmailWorkflow" }],
+
+  // Raw .eml, extracted HTML/text, screenshots, brand records. Private bucket.
+  // Create it once: npx wrangler r2 bucket create email-swipe
+  "r2_buckets": [{ "binding": "STORE", "bucket_name": "email-swipe" }],
+
+  // Cloudflare Browser Rendering: headless Chrome for the email screenshots.
+  "browser": { "binding": "BROWSER", "remote": true },
+
+  "vars": {
+    // The worker's own URL (printed by the first `npx wrangler deploy`), used for the signed
+    // "View email" / "HTML" links in Notion. Set it, then deploy again.
+    "PUBLIC_URL": "https://email-swipe.<your-subdomain>.workers.dev",
+    // Filled in by `npm run notion:setup -- --parent <hub page id>`.
+    "NOTION_EMAILS_DS": "<set by npm run notion:setup>",
+    "NOTION_BRANDS_DS": "<set by npm run notion:setup>"
+  }
+
+  // Secrets (bash setup-secrets.sh pushes every non-empty line of .env):
+  //   ANTHROPIC_API_KEY  – platform.claude.com > API keys
+  //   NOTION_TOKEN       – your Notion internal integration secret
+  //   INGEST_KEY         – any long random string; the Gmail Apps Script sends it (Authorization: Bearer)
+  //   VIEW_SIGNING_KEY   – any long random string; signs the "View email" / "HTML" links
+}

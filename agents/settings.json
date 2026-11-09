@@ -1,0 +1,198 @@
+{
+  "_help": "Pipeline settings. The breakdown prompt and its model live in agents/breakdown.md. The lists below are the ONLY values the agent may pick, so Notion filters stay clean. Add an option here, run `npm run notion:setup -- --sync-options`, then deploy.",
+
+  "batch": {
+    "_help": "Claude calls go through the Message Batches API: 50% off every token. Results usually land within minutes (max 24h). Nothing here is time-sensitive.",
+    "enabled": true,
+    "pollSeconds": [30, 60, 60, 120, 120, 300, 300, 600],
+    "repeatLastPollUntilHours": 24
+  },
+
+  "promptCache": { "enabled": true },
+
+  "render": {
+    "_help": "Headless-browser screenshot of each email (Cloudflare Browser Rendering). width = CSS px of the email column. The full screenshot goes into Notion (must stay under the workspace's 5 MB upload limit); tiles (tilePixelRatio 1 = one image pixel per CSS px) go to Claude so it can see the design and read text inside images.",
+    "width": 640,
+    "deviceScaleFactor": 2,
+    "longPageDeviceScaleFactor": 1,
+    "longPageAboveCssPx": 6000,
+    "maxCssHeight": 16000,
+    "jpegQuality": 72,
+    "heroCssHeight": 900,
+    "tileCssHeight": 1400,
+    "tilePixelRatio": 1,
+    "maxTiles": 8,
+    "waitMs": 20000
+  },
+
+  "skip": {
+    "_help": "Mail from these sender domains is stored but never analysed (account mail, not brand marketing). Opt-in confirmations are filed without a Claude call, with their confirm links pulled out.",
+    "senderDomains": ["google.com", "accounts.google.com", "gmail.com", "googlemail.com", "youtube.com"],
+    "confirmSubject": "(confirm|verify|activate).{0,40}(subscription|email|address|sign ?up|account)|double opt|please confirm|one more step"
+  },
+
+  "resend": {
+    "_help": "Same body text from the same brand within this many days = a resend (often to non-openers with a new subject). Filed and linked to the original, no Claude call.",
+    "windowDays": 21
+  },
+
+  "emailTypes": [
+    "Welcome / Intro",
+    "Promo / Sale",
+    "Product launch / New arrival",
+    "Social proof / Testimonials",
+    "Education / How-to",
+    "Founder / Brand story",
+    "Newsletter / Content roundup",
+    "Bestsellers / Product spotlight",
+    "Seasonal / Holiday",
+    "Re-engagement / Win-back",
+    "Cart / Browse abandonment",
+    "Post-purchase / Onboarding",
+    "Review request / Survey",
+    "Loyalty / VIP / Referral",
+    "Subscription push",
+    "Back in stock / Low stock",
+    "Event / Community",
+    "Opt-in confirmation",
+    "Transactional",
+    "Other"
+  ],
+
+  "journeyStages": [
+    "Welcome series",
+    "Campaign",
+    "Abandonment flow",
+    "Post-purchase flow",
+    "Win-back flow",
+    "Confirmation / Transactional",
+    "Unknown"
+  ],
+
+  "tactics": [
+    "Discount code",
+    "Free shipping",
+    "Free gift",
+    "BOGO / Bundle",
+    "Tiered offer",
+    "Mystery offer",
+    "Countdown / Deadline",
+    "Scarcity / Low stock",
+    "Early access / VIP",
+    "Limited edition / Drop",
+    "Reviews & stars",
+    "Customer quotes / UGC",
+    "Before & after",
+    "Expert / Influencer",
+    "Press / Awards",
+    "Stats & numbers",
+    "Founder voice",
+    "Story-led",
+    "Plain-text look",
+    "GIF / Animation",
+    "Video thumbnail",
+    "Product grid",
+    "Comparison / Us vs them",
+    "FAQ / Objection handling",
+    "Ingredients / Science",
+    "Guarantee / Risk reversal",
+    "Subscription push",
+    "Loyalty points",
+    "Referral ask",
+    "Quiz / Personalisation",
+    "Problem-agitate-solve",
+    "Myth-busting",
+    "Listicle",
+    "Humour",
+    "Community / Movement",
+    "Cause / Giving back",
+    "Curiosity subject",
+    "Question subject",
+    "Emoji subject",
+    "Personalised subject",
+    "P.S. line",
+    "Single CTA",
+    "Multiple CTAs"
+  ],
+
+  "offerTypes": [
+    "None",
+    "% off",
+    "$ off",
+    "Free shipping",
+    "Free gift",
+    "BOGO / Multi-buy",
+    "Bundle deal",
+    "Tiered spend",
+    "Sale prices",
+    "Mystery / Spin",
+    "Loyalty points",
+    "Early access"
+  ],
+
+  "categories": [
+    "Supplements & Health",
+    "Men's health",
+    "Women's health",
+    "Skincare & Beauty",
+    "Haircare & Grooming",
+    "Apparel & Footwear",
+    "Activewear & Fitness",
+    "Food & Beverage",
+    "Coffee & Tea",
+    "Alcohol",
+    "Home & Living",
+    "Pets",
+    "Baby & Kids",
+    "Jewellery & Accessories",
+    "Outdoor & Adventure",
+    "Tech & Gadgets",
+    "Sleep & Wellness",
+    "Sexual wellness",
+    "Other"
+  ],
+
+  "formats": ["Designed", "Plain text", "Hybrid"],
+  "lengths": ["Short", "Medium", "Long"],
+
+  "esps": {
+    "_help": "First match in the raw headers wins, so put real email platforms before sending infrastructure (SendGrid, SES, Mailgun).",
+    "Klaviyo": ["klaviyo", "kmail-lists", "klclick"],
+    "Shopify Email": ["shopifyemail", "shopify-email", "x-shopify"],
+    "Omnisend": ["omnisend", "omnisrv"],
+    "Mailchimp": ["mailchimp", "mcsv.net", "mcdlv.net", "list-manage.com"],
+    "Attentive": ["attentive", "attn.tv"],
+    "Braze": ["braze", "appboy"],
+    "Iterable": ["iterable"],
+    "Customer.io": ["customer.io", "customeriomail"],
+    "HubSpot": ["hubspot", "hs-email", "hubspotemail"],
+    "Sendlane": ["sendlane"],
+    "Drip": ["getdrip", "drip.com"],
+    "Listrak": ["listrak", "listrakbi"],
+    "Bluecore": ["bluecore"],
+    "Salesforce MC": ["exacttarget", "marketingcloud", "mc.salesforce"],
+    "Cordial": ["cordial"],
+    "Sailthru": ["sailthru"],
+    "Emarsys": ["emarsys"],
+    "Dotdigital": ["dotdigital", "dmtrk", "trackedlink"],
+    "ActiveCampaign": ["activecampaign", "acems", "acemsrvc"],
+    "Campaign Monitor": ["createsend", "cmail"],
+    "Kit (ConvertKit)": ["convertkit", "kit-mail", "ck.page"],
+    "beehiiv": ["beehiiv"],
+    "Substack": ["substack"],
+    "MailerLite": ["mailerlite", "mlsend"],
+    "Yotpo": ["yotpo"],
+    "Privy": ["privy"],
+    "SendGrid": ["sendgrid"],
+    "Mailgun": ["mailgun"],
+    "Amazon SES": ["amazonses"]
+  },
+
+  "pricing": {
+    "_help": "US$ per million tokens, for the 'AI cost' column. Check platform.claude.com/pricing when models change.",
+    "claude-opus-5-5": { "input": 4.0, "output": 20.0, "cacheWrite": 5.0, "cacheRead": 0.2 },
+    "claude-sonnet-5-5": { "input": 2.0, "output": 10.0, "cacheWrite": 2.5, "cacheRead": 0.2 },
+    "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cacheWrite": 0.125, "cacheRead": 0.01 },
+    "batchDiscount": 0.5
+  }
+}
